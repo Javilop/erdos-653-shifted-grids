@@ -1,0 +1,23 @@
+name: Pinned distance counts
+'on':
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  article:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    name: Comparison code, exact distances and LaTeX
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: sha256sum --check SHA256SUMS
+      - run: bash checks/verify.sh
+      - name: Install TeX and Poppler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils
+      - run: bash checks/build.sh

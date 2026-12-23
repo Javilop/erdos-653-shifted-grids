@@ -1,0 +1,570 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,mathtools,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{15334B}
+\definecolor{teal}{HTML}{006862}
+\usepackage[pdfencoding=auto,colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\hypersetup{pdftitle={A quantitative bound for the diversity of pinned distance counts},pdfauthor={Javi Lopez}}
+\newcommand{\repo}{https://github.com/Javilop/erdos-653-shifted-grids}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{teal}ERD\H OS\enspace 653\quad / \quad DISCRETE GEOMETRY}
+\fancyhead[R]{\footnotesize\sffamily\color{ink}Pinned distance counts}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Javi Lopez\qquad\href{\repo}{\color{teal}Paper, source and checks on GitHub}}
+\fancyfoot[R]{\footnotesize\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\setlength{\emergencystretch}{1.2em}
+\allowdisplaybreaks[1]
+\linespread{1.06}\setlength{\parskip}{2pt plus 1pt}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} A quantitative bound for the diversity\\[4pt]
+of pinned distance counts\par}
+\medskip
+{\large Javi Lopez}\qquad 23 December 2026\\[3pt]
+{\small\href{\repo}{github.com/Javilop/erdos-653-shifted-grids}}
+\end{center}
+
+\begin{abstract}
+A point in a planar set has a score, the number of different distances it sees.
+We construct, for every sufficiently large \(n\), a set of \(n\) points with at least
+\(n(1-\exp(-c(\log\log n)^{1/3}))\) different scores, for an absolute \(c>0\).
+The qualitative conclusion of Erd\H os problem 653 was known.
+The quantitative argument combines a comparison of binary strings encoded
+by shared prime denominators, moment estimates for sums of two squares,
+and a geometric correction of individual scores.
+\end{abstract}
+
+For a finite set \(P\subset\RR^2\), put
+\[
+ R_P(x)=\#\{\,|x-y|: y\in P,\ y\ne x\,\},\qquad
+ g(n)=\max_{|P|=n}\#\{R_P(x):x\in P\}.
+\]
+Thus two points with entirely different lists of distances can still have the same score.
+Including the distance zero would add one to all scores and leave \(g\) unchanged.
+
+\begin{theorem}\label{main}
+There are absolute constants \(c>0\) and \(n_0\) such that, for every integer \(n\ge n_0\),
+\[
+                 0\le n-g(n)\le n\exp\!\big(-c(\log\log n)^{1/3}\big).
+\]
+\end{theorem}
+
+\paragraph{Context.}
+The assertion \(g(n)=(1-o(1))n\) in \cite{erdos} already follows from the
+September 2026 construction submitted as \texttt{gus} to Conjectures.io.
+Kruer and Kohlmeyer wrote the accompanying exposition.
+There is also a later Lean development by \texttt{MrSeizy} and
+\texttt{wtho704} \cite{record,oma}. We credit these antecedents for the
+qualitative result. Our proof shares the use of rationally shifted grids,
+count bands and corrections. We give a self-contained quantitative argument.
+The earlier Lean results and the finite checks accompanying this paper
+do not certify the displayed rate.
+
+\paragraph{Idea.}
+Two grids may contribute very few or almost all possible distances to one another,
+according to the denominator of their relative shift. We arrange \(2^{m+1}\) grids
+using only \(O(m)\) primes. Agreement in one carefully chosen position of a code
+changes the denominator enough to switch between the two regimes.
+After one tie is removed, all remaining grids have different band indices.
+A random linear term spreads the scores across each band. Auxiliary pairs make
+this spreading robust under deterministic errors. A final system of midpoints
+permits independent small corrections.
+
+\paragraph{Parameters.}
+Use natural logarithms except where a base is indicated. Given \(n\), set
+\[
+ \begin{gathered}
+ m=\left\lfloor10^{-4}(\log\log n)^{1/3}\right\rfloor,\quad
+ h=m+1,\quad t=2^m,\quad b=2t=2^h,\quad \epsilon=b^{-2},\\
+ L=\left\lfloor\sqrt{\frac{n}{b(1+5\epsilon)+5}}\right\rfloor,\quad
+ M=L^2,\quad S=\log\log L,\quad \gamma=\log 2 .
+ \end{gathered}
+\]
+We work throughout with sufficiently large \(n\).
+In particular \(S=\log\log n-\log 2+o(1)\), \(h^3/S\to10^{-12}\),
+and each fixed power of \(b\) is \((\log L)^{o(1)}\).
+Constants in \(O(\cdot)\) are independent of \(n\).
+
+\section{Norms in a translated square lattice}
+We use odd squarefree moduli \(q\) satisfying \(1\le q\le\exp(100S)\) and
+\(\sum_{p\mid q}1/p\le1\). Set \(X=Lq\). Given a residue vector
+\(r\in(\ZZ/q\ZZ)^2\), let
+\[
+ B_r=\{z\in[-X,X]^2\cap\ZZ^2:z\equiv r\bmod q\},\qquad
+ N_r=\#\{|z|^2:z\in B_r\}.
+\]
+\begin{lemma}\label{transition}
+Suppose \(\gcd(|r|^2,q)=1\) and \(r\) is random, with each atom of probability at most \(2/q^2\).
+For \(q=1\) take the unique residue. Then
+\[
+ \begin{aligned}
+ \mathbb E N_r &\ll M e^{-390h}
+                  &&\text{if }\log q\le\gamma S-\gamma S/(9h),\\
+ \mathbb E(|B_r|-N_r)&\ll M e^{-390h}
+                  &&\text{if }\log q\ge\gamma S+\gamma S/(9h).
+ \end{aligned}
+\]
+\end{lemma}
+
+Both counts on the left are monotone under enlarging the set of vectors.
+One successful choice of residue will thus control every subset of its box.
+
+\subsection{Concentration for split primes}
+We use the elementary Mertens estimate for split primes
+\[
+  \sum_{\substack{p\le z\\p\equiv1\bmod4}}\frac{2}{p}
+    =\log\log z+O(1).
+\]
+For completeness, this follows by adding the prime reciprocal sum and the sum weighted by the nonprincipal character \(\chi\) modulo four, ignoring the prime two. At \(s=1+1/\log z\) the corresponding sums of \(p^{-s}\) are \(\log\zeta(s)+O(1)=\log\log z+O(1)\) and \(\log L(s,\chi)+O(1)=O(1)\), by the Euler products and \(L(1,\chi)=\pi/4\). Replacing either sum by its reciprocal sum up to \(z\) costs \(O(1)\) by the Chebyshev bound \(\pi(t)\ll t/\log t\), using \(1-p^{1-s}\le(s-1)\log p\) below \(z\) and partial summation above.
+
+For \(a>0\) let \(\omega(a)\) count its distinct prime divisors congruent to
+one modulo four. Write \(\Delta_0=S/(64h)\). Except for \(O(X^2e^{-390h})\)
+nonzero lattice vectors in \([-X,X]^2\),
+\[
+                     \left|\omega(|z|^2)-S\right|\le\Delta_0 .       \tag{1}
+\]
+To see this, set \(k=400h\), \(Y=X^{1/(10k)}\).
+For each split prime \(p\le Y\) the density of \(p\mid |z|^2\) modulo \(p\)
+is \(\lambda_p=(2p-1)/p^2\), since the congruence is a union of two distinct lines.
+Thus
+\(\mu=\sum\lambda_p=S-\log(10k)+O(1)\), uniformly in \(q\).
+Let \(Z\) be the sum of independent Bernoulli variables of these means
+minus \(\mu\). The \(2k\)-th moment of the corresponding sum of indicators
+in the box, centered at \(\mu\), differs from \(\mathbb E Z^{2k}\) by
+\(O(X^{-3/5})\). Indeed, expand the power into at most \(Y^{2k}\) ordered
+tuples. Each product of centered indicators has absolute value at most one
+and is periodic in both coordinates modulo a product of distinct primes at
+most \(X^{1/5}\). By counting residues in the two intervals, the error from
+uniformity for this tuple is \(O(X^{-4/5})\). The uniform average agrees with
+the independent model by the Chinese remainder theorem, including for
+tuples with repetitions. Here we may count the zero vector in the box.
+
+For \(0\le u\le1\), independence and
+\(e^{\pm u}-1\mp u\le u^2\) give \(\mathbb E e^{\pm uZ}\le e^{\mu u^2}\).
+Taking \(u=\sqrt{k/\mu}\) and retaining an even term in the sum of the
+two exponential series gives
+\[
+   \mathbb E Z^{2k}\le 2(2k)!\,e^k(\mu/k)^k\le(32k\mu)^k .
+\]
+A positive norm in the box has only \(O(k)\) prime factors above \(Y\).
+Since \(k+\log k=o(\Delta_0)\), an exception to (1) requires a centered
+sum of magnitude at least \(\Delta_0/2\). The exceptional proportion is at most
+\[
+ \left(\frac{128k\mu}{\Delta_0^2}\right)^k+O(X^{-3/5})
+              \ll e^{-390h}.
+\]
+Indeed the base tends to \(128\cdot400\cdot64^2\cdot10^{-12}<10^{-3}\).
+
+\subsection{Small moduli}
+The expected number of exceptions in \(B_r\) is \(O(M e^{-390h})\).
+Each positive norm \(a\) of a nonexceptional vector has at least
+\(2^{\omega(a)}\ge\exp(\gamma(S-\Delta_0))\) representations in \(\ZZ^2\)
+by the sum of two squares formula. Equivalently, each split prime power can
+be allocated entirely to either of its conjugate Gaussian prime factors.
+All these vectors lie in \([-2X,2X]^2\), with squared norm congruent to
+\(|r|^2\bmod q\).
+
+For a nonzero residue \(a\bmod p\) there are \(p-\chi_p(-1)\le p+1\)
+representations modulo an odd prime \(p\), where \(\chi_p\) is the Legendre
+symbol. Indeed \(\sum_x\chi_p(x^2-a)=-1\) by counting the \(p-1\)
+solutions of \((x-y)(x+y)=a\). This gives the stated count on summing
+\(1+\chi_p(a-x^2)\). By the unit condition and squarefreeness at most
+\(q\prod_{p\mid q}(1+1/p)\le eq\) residue vectors are possible.
+The nonexceptional norms therefore number at most
+\[
+ O\left(\frac{X^2}{q}e^{-\gamma(S-\Delta_0)}\right)
+     =O\left(M e^{-\gamma S(1/9-1/64)/h}\right)=o(M e^{-390h})
+\]
+in the small regime, since \(S/h^2\to\infty\). The zero norm adds at most one.
+
+\subsection{Large moduli}
+We show
+\[
+ \sum_{\substack{z,w\in[-X,X]^2\cap\mathbb Z^2,\ z\ne w\\
+              |z|^2=|w|^2,\ z\equiv w\bmod q}}
+          2^{-\omega(|z|^2)}
+       \ll \frac{X^2}{q}(\log\log X)^2 .                              \tag{2}
+\]
+On restricting to pairs whose norm satisfies (1), we can remove the weight
+at cost at most \(e^{\gamma(S+\Delta_0)}\). Each pair belongs to the random
+box with probability at most \(2/q^2\). Thus the expected number of such
+pairs in \(B_r\) is \(O(M S^2 e^{\gamma(S+\Delta_0)}/q)=o(M e^{-390h})\)
+in the large regime. First remove the exceptional vectors, then charge
+repetitions to pairs. This proves Lemma~\ref{transition} once (2) is established.
+
+To prove (2), write \(z-w=qg(a,v)\), where \(g\ge1\) and \((a,v)\) is a primitive integer vector. Orthogonality gives \(z+w=j(-v,a)\) for an integer \(j\). Thus
+\[
+              4|z|^2=(a^2+v^2)(q^2g^2+j^2).
+\]
+On a dyadic range \(T\le |(a,v)|<2T\), the parameters lie in the box
+\[
+       |a|,|v|\le 2T,\qquad 1\le g\le 4X/(qT),\qquad |j|\le 4X/T .
+\]
+This box has \(O(X^2/q)\) integer points for \(1\le T\le 4X/q\), and empty ranges may be omitted. For an upper bound we ignore primitivity, integrality of the reconstructed halves and the lower bound on \(|(a,v)|\).
+
+Let \(D=\min(T,X/(qT))\) and let \(m_0\) be the smallest even integer at least \(20\log\log X\). The average upper bound we use on the box is
+\[
+                  O\left(\frac{m_0}{1+\log^+ D}\right),              \tag{3}
+\]
+where \(\log^+D=\max(0,\log D)\). This is trivial by weight one if \(D\le 2^{2m_0}\). Otherwise take \(Y=D^{1/(2m_0)}\). For split primes \(p\le Y\) not dividing \(q\), let \(I_p\) indicate divisibility of the product \((a^2+v^2)(q^2g^2+j^2)\). The original weight is at most \(\prod_p(1-I_p/2)\). Use this latter product also at zero values admitted in the enlarged box.
+
+The local density is
+\[
+                  \rho_p=1-(1-(2p-1)/p^2)^2=4/p+O(p^{-2}).
+\]
+Any joint density involving at most \(m_0\) primes equals the product of these densities times \(1+O(D^{-1/2})\). Indeed the combined modulus is at most \(\sqrt D\), and the four intervals each have length at least a constant times \(D\). Bonferroni's even truncation of the product expansion gives an upper bound on the box average. One can equivalently toss an independent fair coin at each indicated prime and use inclusion-exclusion for the event that no indicated coin comes up heads.
+
+The total error on replacing the truncated densities by products is
+\[
+ O(D^{-1/2})\prod_p(1+\rho_p/2)=O(D^{-1/2}\log Y).
+\]
+The complete product \(\prod_p(1-\rho_p/2)\) is \(O(1/\log Y)\), by the split-prime estimate, since the omitted primes dividing \(q\) have reciprocal sum at most one. The absolute truncation tail is at most
+\(\sum_{j>m_0}(\sum_p\rho_p/2)^j/j!\ll (\log X)^{-3}\)
+by \(\sum_p\rho_p/2\le\log\log X+O(1)\) and \(j!\ge(j/e)^j\). Also \(D^{-1/2}\log Y\ll 1/\log Y\). This proves (3). Finally the sum of \((1+\log^+D)^{-1}\) over dyadic ranges is \(O(\log\log X)\), by summing from each end. This gives (2).
+
+\section{A comparison of grid shifts}
+Label \(b\) square grids by the rows \(A_i,B_i\) for \(0\le i<t\).
+Each index has an \(m\)-bit expansion, most significant bit first.
+We construct an array of symbols \(a_{u\ell}\), one per row \(u\) and
+column \(\ell\). Each column has a different prime \(p_\ell\) and
+uses symbols in \(\mathbb F_{p_\ell}\). Define
+\[
+  Q=\prod_{\ell}p_\ell,\qquad
+  q_{uv}=\prod_{\ell:\,a_{u\ell}\ne a_{v\ell}}p_\ell .
+\]
+A column of weight \(W\) has \(e^W\le p_\ell\le 2e^W\), so its contribution
+to \(\log q_{uv}\) when the rows differ is \(W+O(1)\).
+The prime number theorem supplies enough distinct primes in each interval below.
+
+\paragraph{Comparison.}
+Use \(m\) columns of weight \(U=\gamma S/(4m)\).
+At position \(j\), row \(A_i\) uses the prefix of \(i\) of length \(j-1\)
+if its \(j\)-th bit is zero. Row \(B_k\) uses the prefix of \(k\) of the
+same length if its \(j\)-th bit is one. Use the same injective prefix encoding
+on both sides. All other entries in this column are distinct fillers disjoint
+from the prefix symbols. This requires at most \(3t\) symbols and \(e^U>3t\).
+Consequently \(A_i\) and \(B_k\) agree once if \(i<k\), at the first differing
+bit, and never if \(i\ge k\).
+
+\paragraph{Balance.}
+Choose \(t\) words of length \(16m\) on an alphabet of size 64 with any
+two agreeing in fewer than \(4m\) positions. For independent uniform words
+the probability of a violation is at most \(t^2\,2^{16m}64^{-4m}<1\),
+by choosing a pair and a set of agreeing positions.
+Code each letter by its coordinate unit vector of length 64.
+Put the resulting binary words in the \(B\)-rows and zeros in all \(A\)-rows.
+These \(1024m\) columns have common weight
+\[
+                 V=\frac{3\gamma S/4+U/2}{16m}.
+\]
+A cross pair differs in \(16m\) positions here, and a pair of different
+\(B\)-rows differs in more than \(24m\).
+
+\paragraph{Identification.}
+In \(h\) further columns of weight \(10\log S\) give the \(b\) rows their
+distinct \(h\)-bit names. For fixed \(u\), knowing the primes dividing \(q_{uv}\)
+in these columns recovers the bits on which the name of \(v\) differs from
+that of \(u\). Thus the \(q_{uv}\), \(v\ne u\), are distinct and exceed one.
+
+\paragraph{Resulting moduli.}
+We have \(\sum_\ell1/p_\ell=o(1)\) and
+\(\log Q\le mU+1024mV+O(m\log S)\le100S\).
+Rounding and identification together contribute \(O(m\log S)=o(S/m)\).
+For a cross pair the main weight is
+\[
+        mU+16mV-U\,\mathbf1_{\{i<k\}}
+        =\gamma S+U/2-U\,\mathbf1_{\{i<k\}} .
+\]
+Within the \(A\)-rows the main weight is at most \(mU\), and within the
+\(B\)-rows it is greater than \(24mV>9\gamma S/8\).
+Hence all distinct pairs lie in one of the regimes of Lemma~\ref{transition}.
+The large pairs are the pairs of \(B\)-rows and the cross pairs \(A_i,B_k\)
+with \(i\ge k\). Their degrees are
+\[
+           r_{A_i}=i+1,\qquad r_{B_k}=2t-1-k .
+\]
+These cover the integers from 1 to \(b-1\), with just the value \(t\) repeated.
+
+\subsection{Realizing the moduli by planar translations}
+Choose independent vectors \(v_\ell\) uniformly modulo \(p_\ell\), conditioned
+on both coordinates and the squared norm being nonzero modulo that prime.
+Give grid \(u\) the shift
+\[
+   (\alpha_u,\beta_u)=
+   \left\{\sum_{\ell}\frac{a_{u\ell}v_\ell}{p_\ell}\right\},
+   \qquad
+   P_u=(\alpha_u,\beta_u)+\{0,\ldots,L-1\}^2 ,
+\]
+using integer lifts and componentwise fractional parts.
+For different rows \(u,v\) put \(q=q_{uv}\).
+Multiplication of any vector from \(P_v\) to \(P_u\) by \(q\) gives
+an integer vector. At each prime \(p_\ell\mid q\) its residue is
+\((a_{u\ell}-a_{v\ell})(q/p_\ell)v_\ell\).
+This is uniform on the allowed vectors by invariance under nonzero scalar
+multiplication. There are \(p_\ell^2-O(p_\ell)\) such vectors, so by
+independence and \(\sum_\ell1/p_\ell=o(1)\) the joint residue has
+atoms of mass at most \(2/q^2\) for large \(n\).
+Both coordinate differences of the shifts are nonintegral.
+The squared distance has reduced denominator exactly \(q^2\).
+Consequently for any observer the contributions of different grids to its
+score are disjoint, including its own grid with integer squared distances.
+
+For each ordered grid pair the scaled vectors lie in a single box \(B_r\)
+from Lemma~\ref{transition}, for all observers in the first grid at once.
+Within one grid use \(q=1\). By Markov's inequality and a union bound, some
+choice of shifts gives an error at most \(M e^{-350h}\) in every box, since
+\(b^2 e^{-40h}=o(1)\). Here the error is the number of norms for a small pair
+and the excess over the number of norms for a large pair.
+Pass to the subset of vectors from any observer to the target grid.
+For a large pair there are \(M\) distinct vectors. Thus on writing
+\(P=\bigcup_i P_i\) and using \(i\) henceforth for any grid label,
+\[
+ \begin{aligned}
+ R_P(u+\alpha_i,v+\beta_i)&=r_i M+e_i(u,v),\\
+ \max_{i,u,v}|e_i(u,v)|&\le bM e^{-350h}\le M e^{-300h}.
+ \end{aligned}                                                       \tag{4}
+\]
+We disregard one of the tied grids when selecting distinct scores, keeping
+all its points in \(P\).
+
+\section{Spreading the counts inside a band}
+We give a smoothing argument that allows \emph{arbitrary} deterministic errors in (4). In particular we need no independence or regularity of lattice distance counts.
+
+Recall that \(\epsilon=b^{-2}\), so \(\epsilon<1/20\) eventually. Choose \(A,B\) independently, uniformly on the multiples of \(Q\) in \([0,\epsilon L]\) and \([L,(1+\epsilon)L]\) respectively. Put \(D=\lfloor\epsilon L\rfloor\) and \(K=\lfloor\sqrt{\log L}\rfloor\). For each grid and every row and column choose independent integers \(d_{i,v},d'_{i,u}\) uniform in \(\{0,\ldots,D-1\}\), also independent of the slopes. We will realize the scores
+\[
+ Z_i(u,v)=r_iM+e_i(u,v)+A(u+\alpha_i)+B(v+\beta_i)
+                         -d_{i,v}-d'_{i,u}                           \tag{5}
+\]
+up to a common additive constant in the plane. They are integers.
+
+Partition the integers into bins of \(K\) consecutive integers with a common starting offset uniform modulo \(K\), independent of the choices above. Let \(S_j\) be the occupancies of these bins from any one grid, initially using all \(M\) points. We claim
+\[
+                  \mathbb E\sum_j S_j(S_j-1)\le(1+O(\epsilon^2))MK.          \tag{6}
+\]
+
+\subsection{Smoothing one pair}
+For an ordered pair of distinct points of this grid let \(\Delta=(u-u',v-v')\), \(R=|\Delta|\), and let \(d\) denote the difference of the errors in (4). Then \(|d|\le2M e^{-300h}\) uniformly. The difference of the random dither terms in (5) is a variable \(W\) distributed as the sum of either one or two independent differences of discrete uniforms of length \(D\). Even in a shared row or column there is one independent difference. Averaging over the bin offset and the dithers, the probability of sharing a bin for given \(A,B\) is
+\[
+       F_\Delta(A\Delta_1+B\Delta_2+d),\qquad
+       F_\Delta(t)=\mathbb E(1-|t+W|/K)_+ .
+\]
+For real \(t\), this function has integral \(K\), support in \([-3D,3D]\) for large \(L\), supremum \(O(K/D)\) and Lipschitz constant \(O(K/D^2)\). Indeed the triangular probability mass function of a single difference is bounded by \(1/D\) with successive differences bounded by \(1/D^2\), properties preserved by convolution with another probability. The function is linear between consecutive integers and the integer translates of the triangular kernel have sum \(K\). These arguments concern only expectations of individual pairs, with no assertion of independence between pairs.
+
+\subsection{Replacing the two lattice slopes by continuous slopes}
+We justify this replacement in the sum (6), uniformly in the errors. Apply to the slope coordinates \((A,B)\) the linear map
+\[
+  \mathcal T(A,B)=
+  \left(\frac{-\Delta_2 A+\Delta_1 B}{LR},
+        \frac{\Delta_1 A+\Delta_2 B}{L}\right).
+\]
+The transformed rectangle has area \(\epsilon^2R\), bounded horizontal extent, and a lattice of covolume \(v_0=Q^2R/L^2\). The function being averaged is \(F_\Delta(Ly+d)\) in the second coordinate. It has supremum and Lipschitz constant \(O(K/(\epsilon^2 L))\) and is supported on a horizontal band of bounded height.
+
+Call a difference exceptional if the image lattice \(\mathcal T(Q\mathbb Z^2)\) has a nonzero vector of length less than \(L^{-3/5}\). Otherwise it admits a fundamental parallelogram of diameter
+\[
+                     O(v_0 L^{3/5})=O(Q^2 L^{-2/5})=o(1).
+\]
+Indeed a shortest nonzero vector of length \(s\) is primitive and can be extended to a lattice basis. Reduce the parallel component of the other vector to length at most \(s/2\), leaving perpendicular length \(v_0/s\). Minimality of \(s\) gives \(s=O(v_0/s)\).
+
+Set \(\eta=Q^2 L^{-2/5}\). For a nonexceptional difference, averaging on the lattice rather than continuously changes the probability by
+\[
+                           O\left(\frac{K\eta}{\epsilon^4 LR}\right).            \tag{7}
+\]
+To see this, tile by the above parallelograms based at lattice points.
+Only cells meeting the support band or its \(O(\eta)\) enlargement
+inside a bounded horizontal range contribute. Their total area is bounded.
+The Lipschitz error on these cells in the integral is \(O(K\eta/(\epsilon^2 L))\).
+The cells crossing the rectangle boundary in this region have total area
+\(O(\eta)\), since the boundary consists of four line segments whose portions
+in a bounded box have bounded length. Divide by the rectangle area
+\(\epsilon^2 R\). The normalization from counting the lattice points of the
+original rectangle is \(1+O(Q/(\epsilon L))\) times area divided by covolume.
+The continuous average is \(O(K/(\epsilon^3 LR))\) by the area of its support
+and the supremum of \(F_\Delta\), so this relative error is absorbed in (7).
+
+The number of exceptional differences is \(O(L^{9/5})\). Indeed any exceptional difference yields a nonzero integer vector \(w\) with
+\[
+             |w|\le 2L^{2/5},\qquad |w\cdot\Delta|\le L^{2/5}
+\]
+by applying the two coordinate bounds to \(\mathcal T(Qw)\). For fixed \(w\), count the coordinate of \(\Delta\) corresponding to the larger component of \(w\) last. There are \(O(L(1+L^{2/5}/|w|))\) possibilities. Summing over the indicated disk gives the claim.
+
+For every difference, discretely or continuously, the probability is at most
+\[
+                    O\left(\frac{K}{\epsilon^2 L} \left(\frac1R+\frac Q L\right)\right).
+\]
+Indeed for fixed value of one slope, the slope multiplying the larger
+component of \(\Delta\) must lie in an interval of length \(O(L/R)\).
+Its probability mass is \(O(\epsilon^{-1}(1/R+Q/L))\), and
+\(\|F_\Delta\|_\infty\ll K/(\epsilon L)\).
+Among any \(s\) distinct nonzero integer vectors the sum of their
+reciprocal lengths is \(O(\sqrt s)\), by disk counting. Summing the last
+bound over exceptional differences and (7) over the others, and allowing
+at most \(M\) pairs per difference, gives total error at most
+\[
+ O\left(MK\left[\epsilon^{-2}(L^{-1/10}+QL^{-1/5})+
+               \epsilon^{-4}Q^2 L^{-2/5}\right]\right)=o(\epsilon^2 MK).
+\]
+Here \(Q\le(\log L)^{100}\) and \(\epsilon^{-1}=(\log L)^{o(1)}\).
+
+\subsection{Continuous average}
+For continuous slopes write \(a=A/L,\ b'=B/L\), uniform and independent on \([0,\epsilon]\) and \([1,1+\epsilon]\). For \(w=\Delta/L\ne0\) let \(p_w\) be the density of \(aw_1+b'w_2\). This density is bounded by \(1/(\epsilon\max(|w_1|,|w_2|))\). For the difference of this pair,
+averaging over continuous slopes gives
+\[
+   \frac{1}{M}\int_{\mathbb R} F_\Delta(z)\,p_w((z-d)/M)\,dz .
+\]
+We compare the sum of these expectations divided by \(MK\) to the integral
+in (8) below. Each nonzero difference vector has multiplicity exactly
+\(M(1-|w_1|)(1-|w_2|)\).
+
+Omit strips \(|w_i|\le\delta=\epsilon^6\) for either coordinate.
+The density bound gives a normalized loss in the discrete sum and the
+integral of
+\[
+    O\left(\epsilon^{-1}\left[\rho+\frac{\delta+1/L}{\rho}\right]\right)
+      =O(\epsilon^2),\qquad \rho=\epsilon^3 .
+\]
+Indeed in a disk of radius \(\rho\) the grid sum of \(1/|w|\), excluding
+zero and weighted by \(1/M\), is \(O(\rho)\) by disk counting. Outside
+the disk use \(1/|w|\le1/\rho\) and count strip cells.
+
+Off the strips, \(p_w(x)\) is the overlap length of the intervals
+\(w_1[0,\epsilon]\) and \(x-w_2[1,1+\epsilon]\), divided by
+\(\epsilon^2 |w_1w_2|\). Its Lipschitz constants in \(x\) and in \(w\)
+on each remaining rectangle are \(O(\epsilon^{-2}\delta^{-2})\).
+The interval endpoints are uniformly Lipschitz and the overlap is at
+most \(\epsilon\min(|w_1|,|w_2|)\), which controls the differentiation
+of the denominator. Consequently replacing the argument by zero in each
+integral and then passing to the Riemann sum limit at mesh \(1/L\) has
+total normalized error
+\[
+ O\left(\epsilon^{-2}\delta^{-2}(e^{-300h}+1/L)\right)=o(\epsilon^2).
+\]
+Here we used \(\int F_\Delta=K\), \(|z|\le3D\) on its support and the
+uniform bound for \(d\). Cells at the strip boundaries can be included
+in the omitted region by enlarging it by \(1/L\).
+The remaining estimate, valid separately at every \(\epsilon\), is
+\[
+ \int_{[-1,1]^2}(1-|w_1|)(1-|w_2|)p_w(0)\,dw\le1.                     \tag{8}
+\]
+To prove the inequality, let \(U,V,U',V'\) be independent continuous uniforms on \([0,1]\), independent of the slopes. Then \((U-U',V-V')\) has the density appearing as the first two factors in (8). For fixed slopes, \(aU+b'V\) has density bounded by \(1/b'\le1\), so its difference with an independent copy has probability at most \(2t\) of belonging to \([-t,t]\). Average over the slopes, divide by \(2t\) and let \(t\downarrow0\). Conditioning in the other order gives (8) by dominated convergence using the integrable density bound. Together with the error estimates this proves (6).
+
+\subsection{Keeping almost all the points}
+In each of the \(b-1\) retained grids keep for now only rows \(5\epsilon L\le v\le(1-5\epsilon)L\). By (4) and (5), for large \(L\) all these scores lie between \(r_iM+\epsilon M\) and \((r_i+1)M-\epsilon M\). In particular no bin contains retained scores of two different grids. Use all bins meeting the interval \([r_iM,(r_i+1)M]\) in grid \(i\), numbering at most \(M/K+2\), and write \(S'_j\) for the retained occupancies there. Thus
+\[
+ \begin{aligned}
+ \mathbb E\sum_j(S'_j-K)^2
+ &\le(1+O(\epsilon^2))MK+M-2K\big((1-10\epsilon)M-O(L)\big)\\
+ &\qquad +K^2(M/K+2)\\
+ &\le (20\epsilon+O(\epsilon^2))MK .
+ \end{aligned}
+\]
+Indeed \(1/K=o(\epsilon^2)\). By Cauchy--Schwarz and Jensen, the expected
+number \(\sum_j(S'_j-K)_+\) needing removal is \(O(\sqrt\epsilon\,M)\)
+per retained grid. Choose slopes, dithers and a bin offset for which the
+total surplus is no larger than its expectation. Ignoring this surplus
+and the discarded boundary rows leaves at least
+\[
+                    (b-1)(1-O(\sqrt\epsilon))M .                     \tag{9}
+\]
+All ignored points stay in the set.
+
+Within each occupied bin assign the remaining observers distinct integers from the immediately preceding bin. Separate bins have separate preceding bins. The prescribed decrease of an integer score is between \(1\) and \(2K-1\), and we give every ignored observer prescribed decrease zero. It remains to realize (5) and these independently assigned decreases in the actual distance counts.
+
+\section{Realizing the scores by adding points}
+We repeatedly add finite sets of points on lines. For any one such set, choose a unit direction \(e\), prescribe the positions in that direction, and translate the whole set by a free real parameter in the perpendicular direction. For a fixed observer in \(P\), two distinct positions give equal distances exactly when the observer's projection on \(e\) is their midpoint. At every step one can choose the translation to keep the new points distinct from all previous points and to avoid all equalities of distances from an original observer between a new point and any point already present. There are finitely many forbidden parameter values, since each squared distance is a quadratic with positive leading coefficient. Thus the contributions to counts at the original observers are additive. No condition is needed at auxiliary observers.
+
+\paragraph{Linear term.} Put \(H=2L^2\). In direction \((A,B)\) place the \(2H+1\) positions indexed by \(-H,\ldots,H\), divided by \(\sqrt{A^2+B^2}\). In these same units the projection of each observer \((x,y)\in P\) is an integer \(t=Ax+By\) between zero and \(H\), by choice of multiples of \(Q\). The distances to these positions take precisely \(H+1+t\) values, since the absolute differences in index units run from zero to \(H+t\). This realizes the linear term in (5).
+
+\paragraph{Dithers.} For each row add \(d_{i,v}\) separate pairs of positions symmetric about its height in the vertical projection. Each pair subtracts one from the contribution of two generic points exactly on that row. For each column do the same in the horizontal projection with \(d'_{i,u}\) pairs. The row heights in different grids are distinct, as are the column coordinates. Each pair has its own free perpendicular translation. This uses at most \(4bLD\) points and realizes (5) up to a common constant.
+
+\paragraph{Independent binary corrections.} We show that for any given assignment of a bit to each of the \(bM\) observer points, one further finite set on a single line can decrease the counts from its generic contribution by exactly those bits. Put
+\[
+      d=\lfloor (\log_2 L)/2\rfloor,\qquad
+      g=\lceil L/d\rceil,\qquad m_J=d\,j(J)
+\]
+where \(j\) numbers the subsets \(J\subseteq\{0,\ldots,d-1\}\) bijectively from \(0\) to \(2^d-1\). We take \(L\) large so \(d\ge1\). In each row split the integer column indices \(u\) by residue \(r\in\{0,\ldots,g-1\}\) modulo \(g\). Each resulting group has at most \(d\) members, at indices \(u=r+gt\), \(0\le t<d\), retaining only those in the row.
+
+Project in direction \((1,N)\) for a sufficiently large positive integer \(N\). Use units in which the observer projection is \(x+Ny\), so all positions described next are divided by \(\sqrt{1+N^2}\) in true Euclidean units. Different rows have heights separated by at least \(1/Q\). Choose \(N\) with
+\[
+                  N/Q > 10(L+gd2^d).
+\]
+In each group let \(p_0=r+\alpha_i+N(v+\beta_i)\). Its observer projections are \(p_0+gt\). Let \(J\) for this group consist of exactly those indices \(t\) assigned bit one.
+
+Take a positive constant \(C\) sufficiently large, and form two lists of positions on this line.
+
+\begin{itemize}
+\item For every possible subset \(J'\) and every \(t'\in J'\) include \(C+2g(m_{J'}+t')\).
+\item For each group with its own subset \(J\) include one position \(2p_0-C-2g m_J\).
+\end{itemize}
+The first list is distinct by the disjoint index intervals of length \(d\). Within the second list different rows are separated by the size of \(N\), and within a row different groups are separated by their different residues modulo \(g\) after removing the common shift and dividing differences by two. Choose \(C\) so large that the first list lies above all observer projections and the second below all of them. There is no coincidence within either list at any observer.
+
+A midpoint between the two lists is
+\[
+                  p_0+g(m_{J'}-m_J+t').
+\]
+By the separation of rows this can be an observer projection only in the row of this group. Its residue forces the same group, so \(m_{J'}-m_J+t'\) must lie in \(\{0,\ldots,d-1\}\). The spacing of the \(m_J\)'s then forces \(J'=J\). Hence exactly one pair gives equal distances at a bit-one observer and no pair does so at a bit-zero observer. This proves the binary correction assertion, with at most \(bLg+d2^d\) new points.
+
+Use \(2K\) such lines, giving an observer bit one on as many lines as its prescribed decrease. The free perpendicular translations avoid interference even between different lines with the same direction. The total added here is
+\[
+                    O\big(K(bLg+d2^d)\big)=o(M),
+\]
+since \(bK/d\to0\) and \(2^d\le\sqrt L\). All original observers now have
+the assigned scores up to one common additive constant.
+In particular (9) counts observers with distinct distance counts.
+
+\section{All sizes}
+With the choice of \(L\) at the outset, the number of points used is at most
+\[
+ bM+4M+1+4b\epsilon M+o(M)
+     \le \big(b(1+5\epsilon)+5\big)M\le n .
+\]
+Pad with further points one at a time, avoiding the finitely many circles of
+existing radii around original observers and the finitely many existing points.
+Each padding point increases all original scores by exactly one.
+Writing \(F=b(1+5\epsilon)+5\), the floor costs a factor of
+\(1+O(1/L)\) in \(M=(n/F)(1+O(1/L))\). By (9),
+\[
+ \frac{g(n)}{n}\ge
+ \frac{b-1}{b(1+5\epsilon)+5}
+ \left(1-O(\sqrt\epsilon+1/L)\right)
+ =1-O(1/b).
+\]
+Since \(b=2^h\) and \(h>10^{-4}(\log\log n)^{1/3}\), the constant in
+\(O(1/b)\) is absorbed by taking, for instance, \(c=10^{-5}\)
+for all sufficiently large \(n\). This proves Theorem~\ref{main}. \hfill\(\square\)
+
+\paragraph{Proof and verification scope.}
+The proof above is analytic and combinatorial.
+The \href{\repo}{GitHub repository} contains the article, its \LaTeX{}
+source, and reproducible finite checks of the comparison array, rational
+translations, midpoint corrections, congruent norms and bin kernel.
+The checks illustrate and test individual steps. The asymptotic argument is
+given in the text.
+Javi Lopez directed the project and used OpenAI Codex extensively in the
+mathematical development, review, programming and writing.
+
+\begin{thebibliography}{9}
+\bibitem{erdos}
+T.~Bloom (curator), \href{https://www.erdosproblems.com/653}{Erd\H os Problem 653}.
+See also the \href{https://github.com/google-deepmind/formal-conjectures/blob/baca24a542adf00d6cdb1ba45e2a9d2cf1bfa4e7/FormalConjectures/ErdosProblems/653.lean}{Formal Conjectures statement}.
+\bibitem{record}
+\texttt{gus}, Conjectures.io submission for problem 653, 15 September 2026.
+Exposition by L.~Kruer and J.~Kohlmeyer, 17 September 2026.
+See the \href{https://erdosproblems.ai/wiki/problems/distance_problems/E0653/claims/2026_09_15_gus}{claim and source record}
+and the \href{https://erdosproblems.ai/wiki/library/number_theory/conjectures_io_2026_lean_solutions_erdos_problems/evidence/verify/receipt_e0653_257ce6dd}{independent replay record}.
+\bibitem{oma}
+\texttt{MrSeizy} and \texttt{wtho704},
+\href{https://lefttosolve.com/p/Erdos653.erdos_653}{Lean formalization of the known result for Erd\H os Problem 653},
+Left to Solve, November 2026.
+See the
+\href{https://github.com/lefttosolve2/open-math-agents/blob/97cf008975ba3f5d3c55e653717791d8a53736e8/reductions/Erdos653.erdos_653.R2.lean}{reduction}
+and proofs of
+\href{https://github.com/lefttosolve2/open-math-agents/blob/97cf008975ba3f5d3c55e653717791d8a53736e8/proofs/Erdos653.erdos_653.R2.H1.lean}{H1}
+and
+\href{https://github.com/lefttosolve2/open-math-agents/blob/97cf008975ba3f5d3c55e653717791d8a53736e8/proofs/Erdos653.erdos_653.R2.H2.lean}{H2}.
+\end{thebibliography}
+\end{document}
