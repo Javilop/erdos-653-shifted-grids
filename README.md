@@ -45,6 +45,8 @@ The last command needs Poppler and either Tectonic or pdfLaTeX with the packages
 
 The small examples use convenient finite scales. They test identities and implementations. The proof of the rate is in the article. The large-$n$ argument is not formalized in Lean here.
 
+A separate [verification guide](VERIFICATION-GUIDE-h9c3f2.md) derives the three analytic estimates, displays (1), (2) and (6), line by line with explicit constants. Lean proofs of their elementary lemmas are in [formal](formal) and further numerical checks are in [checks/analytic](checks/analytic).
+
 ## Credit and license
 
 Javi Lopez directed the project. OpenAI Codex contributed extensively to the mathematical research, proof, review, software and writing. Code is distributed under [MIT](LICENSE). The article, original explanatory notes and test data are distributed under [CC BY 4.0](LICENSE-DATA). External work retains its own attribution and licensing.
